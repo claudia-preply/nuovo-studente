@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nuovo Studente — Questionario / New Student Questionnaire</title>
+<style>
+  :root{
+    --ink:#20232b; --sub:#767b88; --line:#e8e6df;
+    --accent:#b5563c; --accent2:#2f6f5e; --accent-soft:#fbe9e2; --accent2-soft:#e4f1ec;
+    --bg1:#fdf7f0; --bg2:#f2ede2; --card:#ffffff;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; font-family:"Avenir Next",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:linear-gradient(160deg,var(--bg1),var(--bg2) 70%); color:var(--ink); line-height:1.6;
+    min-height:100vh;
+  }
+  .wrap{max-width:780px; margin:0 auto; padding:30px 16px 90px;}
+  .hero{
+    background:linear-gradient(120deg,var(--accent),#d98a63); color:#fff; border-radius:18px;
+    padding:28px 24px; margin-bottom:28px; position:relative; overflow:hidden; box-shadow:0 12px 30px -14px rgba(181,86,60,0.55);
+  }
+  .hero::after{content:"🇮🇹"; position:absolute; font-size:5rem; opacity:0.12; right:-5px; bottom:-20px; transform:rotate(-10deg);}
+  .hero h1{font-size:1.5rem; margin:0 0 8px; font-weight:700; line-height:1.3;}
+  .hero p{margin:0; opacity:0.96; font-size:0.98rem; max-width:550px; line-height:1.5;}
+  .lang-toggle{display:inline-flex; gap:3px; background:rgba(255,255,255,0.18); border-radius:999px; padding:3px; margin-top:14px;}
+  .lang-toggle button{
+    border:none; background:transparent; padding:8px 16px; border-radius:999px; font-size:0.88rem; cursor:pointer; color:#fff; font-weight:600; opacity:0.75; transition:all .2s;
+  }
+  .lang-toggle button.active{background:#fff; color:var(--accent); opacity:1;}
+  .lang-toggle button:hover{opacity:0.9;}
+
+  section{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:22px 20px; margin-bottom:14px; box-shadow:0 3px 12px -10px rgba(0,0,0,0.12);}
+  .sec-head{display:flex; align-items:center; gap:12px; margin-bottom:16px; padding-bottom:12px; border-bottom:2px solid var(--accent2-soft);}
+  .sec-icon{
+    width:32px; height:32px; border-radius:9px; background:var(--accent2-soft); display:flex; align-items:center; justify-content:center; font-size:1.1rem; flex-shrink:0;
+  }
+  section h2{font-size:1.05rem; margin:0; color:var(--accent2); font-weight:700;}
+  
+  .subsection{margin-top:18px; padding-top:16px; border-top:1px solid var(--line);}
+  .subsection:first-of-type{margin-top:0; padding-top:0; border-top:none;}
+  .subsection h3{font-size:0.95rem; color:var(--ink); font-weight:700; margin:0 0 12px; display:flex; align-items:center; gap:8px;}
+  .subsection h3::before{content:"▸"; color:var(--accent2); font-size:1.1rem;}
+
+  .field{margin-bottom:16px;}
+  .field:last-child{margin-bottom:0;}
+  label.q{display:block; font-size:0.96rem; font-weight:600; margin-bottom:10px; color:var(--ink);}
+  .required::after{content:" *"; color:var(--accent);}
+  .hint{font-size:0.8rem; color:var(--sub); margin-top:4px; font-style:italic;}
+
+  input[type=text], input[type=email]{
+    width:100%; padding:12px 13px; border:1px solid var(--line); border-radius:9px; font-size:0.96rem; font-family:inherit; background:#fdfdfc; transition:all .2s;
+  }
+  input[type=text]:focus, input[type=email]:focus{outline:none; border-color:var(--accent2); background:#fff; box-shadow:0 0 0 3px var(--accent2-soft);}
+  .row2{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media (max-width:640px){.row2{grid-template-columns:1fr;}}
+
+  .options{display:flex; flex-wrap:wrap; gap:8px;}
+  .options input{position:absolute; opacity:0; width:0; height:0;}
+  .options .opt{
+    display:inline-flex; align-items:center; gap:6px; font-size:0.9rem; font-weight:500;
+    border:1.5px solid var(--line); border-radius:9px; padding:10px 13px; cursor:pointer; background:#fdfdfc; transition:all .15s;
+    user-select:none;
+  }
+  .options .opt:hover{border-color:var(--accent2); background:#fafaf9;}
+  .options input:checked + .opt{
+    background:var(--accent2-soft); border-color:var(--accent2); color:var(--accent2); font-weight:700;
+  }
+  .options .opt .dot{width:6px; height:6px; border-radius:50%; background:var(--line); transition:all .15s;}
+  .options input:checked + .opt .dot{background:var(--accent2);}
+
+  .scale{display:flex; gap:8px; align-items:center; flex-wrap:wrap;}
+  .scale .end{font-size:0.78rem; color:var(--sub); font-weight:600;}
+  .scale input{position:absolute; opacity:0;}
+  .scale .num{
+    border:1.5px solid var(--line); border-radius:8px; width:40px; height:40px; display:flex; align-items:center; justify-content:center;
+    cursor:pointer; font-size:0.9rem; font-weight:700; background:#fdfdfc; transition:all .15s;
+  }
+  .scale input:checked + .num{background:var(--accent2); border-color:var(--accent2); color:#fff;}
+  .scale .num:hover{border-color:var(--accent2); background:#fafaf9;}
+
+  textarea{width:100%; min-height:70px; padding:12px 13px; border:1px solid var(--line); border-radius:9px; font-size:0.95rem; font-family:inherit; resize:vertical; background:#fdfdfc; transition:all .2s;}
+  textarea:focus{outline:none; border-color:var(--accent2); background:#fff; box-shadow:0 0 0 3px var(--accent2-soft);}
+
+  footer{text-align:center; margin-top:24px;}
+  .btnrow{display:flex; gap:12px; justify-content:center; flex-wrap:wrap;}
+  button.submit, button.emailbtn{
+    border:none; padding:13px 28px; border-radius:10px; font-size:0.96rem; cursor:pointer; font-weight:700; transition:all .2s;
+  }
+  button.submit{background:var(--accent2); color:#fff; box-shadow:0 8px 20px -10px rgba(47,111,94,0.6);}
+  button.emailbtn{background:#fff; color:var(--accent); border:1.5px solid var(--accent);}
+  button.submit:hover{transform:translateY(-2px); box-shadow:0 10px 25px -8px rgba(47,111,94,0.5);}
+  button.emailbtn:hover{filter:brightness(0.97);}
+  .note{font-size:0.82rem; color:var(--sub); margin-top:12px; max-width:500px; margin-left:auto; margin-right:auto;}
+
+  #summary{display:none; background:var(--card); border:2px solid var(--accent2); border-radius:14px; padding:22px 20px; margin-top:20px; box-shadow:0 4px 16px -10px rgba(0,0,0,0.15);}
+  #summary h2{color:var(--accent2); font-size:1.1rem; margin:0 0 16px; font-weight:700;}
+  #summarytext{font-size:0.92rem; font-family:"Courier New", monospace;}
+  .copybtn{margin-top:14px;}
+
+  @media (max-width:640px){
+    .wrap{padding:24px 14px 80px;}
+    .hero{padding:24px 20px;}
+    .hero h1{font-size:1.35rem;}
+    .hero p{font-size:0.95rem;}
+    section{padding:18px 16px; margin-bottom:12px;}
+    .sec-head{margin-bottom:14px;}
+    .subsection{margin-top:14px; padding-top:12px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="hero">
+  <h1 data-it="Ciao! Raccontami di te" data-en="Hello! Tell me about yourself">Ciao! Raccontami di te</h1>
+  <p data-it="Questo breve questionario mi aiuta a costruire lezioni perfette per te. Rispondi con calma, la maggior parte delle domande è a scelta multipla." data-en="This quick questionnaire helps me create lessons tailored perfectly for you. Most questions are multiple choice—answer at your pace.">Questo breve questionario mi aiuta a costruire lezioni perfette per te. Rispondi con calma, la maggior parte delle domande è a scelta multipla.</p>
+  <div class="lang-toggle">
+    <button type="button" class="active" onclick="setLang('it')">🇮🇹 Italiano</button>
+    <button type="button" onclick="setLang('en')">🇬🇧 English</button>
+  </div>
+</div>
+
+<form id="studentForm">
+
+<!-- 1. INFORMAZIONI PERSONALI -->
+<section>
+  <div class="sec-head"><div class="sec-icon">👤</div>
+    <h2 data-it="Chi sei?" data-en="About you">Chi sei?</h2>
+  </div>
+
+  <div class="row2">
+    <div class="field">
+      <label class="q required" data-it="Nome completo" data-en="Full name">Nome completo</label>
+      <input type="text" name="fullname" required>
+    </div>
+    <div class="field">
+      <label class="q required" data-it="Email" data-en="Email">Email</label>
+      <input type="email" name="email" required>
+    </div>
+  </div>
+
+  <div class="field">
+    <label class="q" data-it="In quale lingua preferisci rispondere?" data-en="Which language do you prefer?">In quale lingua preferisci rispondere?</label>
+    <div class="options">
+      <span><input type="radio" name="responselang" id="rl_it" value="Italiano"><label for="rl_it" class="opt"><span class="dot"></span><span class="opttext" data-it="Italiano" data-en="Italian">Italiano</span></label></span>
+      <span><input type="radio" name="responselang" id="rl_en" value="English"><label for="rl_en" class="opt"><span class="dot"></span><span class="opttext" data-it="Inglese" data-en="English">Inglese</span></label></span>
+    </div>
+  </div>
+
+  <div class="field">
+    <label class="q" data-it="La tua lingua madre" data-en="Your native language">La tua lingua madre</label>
+    <div class="options" id="nativelang-opts"></div>
+  </div>
+
+  <div class="field">
+    <label class="q" data-it="Fascia d'età" data-en="Age range">Fascia d'età</label>
+    <div class="options" id="agerange-opts"></div>
+  </div>
+
+  <div class="field">
+    <label class="q" data-it="Cosa fai nella vita?" data-en="What do you do?">Cosa fai nella vita?</label>
+    <div class="options" id="occupation-opts"></div>
+  </div>
+</section>
+
+<!-- 2. DISPONIBILITÀ -->
+<section>
+  <div class="sec-head"><div class="sec-icon">⏰</div>
+    <h2 data-it="Quando possiamo fare lezione?" data-en="Your schedule">Quando possiamo fare lezione?</h2>
+  </div>
+
+  <div class="field">
+    <label class="q" data-it="Quali giorni della settimana?" data-en="Which days work for you?">Quali giorni della settimana?</label>
+    <div class="options" id="availdays-opts"></div>
+    <div class="hint" data-it="Scegli tutte le opzioni disponibili" data-en="Select all available days">Scegli tutte le opzioni disponibili</div>
+  </div>
+
+  <div class="field">
+    <label class="q" data-it="Quale fascia oraria preferisci?" data-en="Preferred time of day?">Quale fascia oraria preferisci?</label>
+    <div class="options" id="availtime-opts"></div>
+    <div class="hint" data-it="Scegli tutte le opzioni disponibili" data-en="Select all available times">Scegli tutte le opzioni disponibili</div>
+  </div>
+
+  <div class="field">
+    <label class="q" data-it="Il tuo fuso orario" data-en="Your time zone">Il tuo fuso orario</label>
+    <input type="text" name="timezone" placeholder="es. CET, EST, IST, BRT...">
+  </div>
+</section>
+
+<!-- 3. LIVELLO E ESPERIENZA -->
+<section>
+  <div class="sec-head"><div class="sec-icon">📊</div>
+    <h2 data-it="Il tuo livello di italiano" data-en="Your Italian level">Il tuo livello di italiano</h2>
+  </div>
+
+  <div class="subsection">
+    <h3 data-it="Come valuti il tuo livello attuale?" data-en="Self-assessment?">Come valuti il tuo livello attuale?</h3>
+    <div class="field">
+      <div class="options" id="selflevel-opts"></div>
+    </div>
+  </div>
+
+  <div class="subsection">
+    <h3 data-it="Da quanto tempo studi l'italiano?" data-en="How long studying?">Da quanto tempo studi l'italiano?</h3>
+    <div class="field">
+      <div class="options" id="duration-opts"></div>
+    </div>
+  </div>
+
+  <div class="subsection">
+    <h3 data-it="Che metodi di studio hai provato?" data-en="What have you tried?">Che metodi di studio hai provato?</h3>
+    <div class="field">
+      <div class="options" id="method-opts"></div>
+      <div class="hint" data-it="Scegli tutte le opzioni" data-en="Select all that apply">Scegli tutte le opzioni</div>
+    </div>
+  </div>
+
+  <div class="subsection">
+    <h3 data-it="Cosa ti ha aiutato di più?" data-en="What worked best?">Cosa ti ha aiutato di più?</h3>
+    <div class="field">
+      <div class="options" id="worked-opts"></div>
+      <div class="hint" data-it="Scegli tutte le opzioni" data-en="Select all that apply">Scegli tutte le opzioni</div>
+    </div>
+  </div>
+
+  <div class="subsection">
+    <h3 data-it="In quali altre lingue sei fluente?" data-en="Other fluent languages?">In quali altre lingue sei fluente?</h3>
+    <div class="field">
+      <div class="options" id="fluent-langs-opts"></div>
+      <div class="hint" data-it="Scegli tutte le opzioni" data-en="Select all that apply">Scegli tutte le opzioni</div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. OBIETTIVI -->
+<section>
+  <div class="sec-head"><div class="sec-icon">🎯</div>
+    <h2 data-it="Cosa vuoi raggiungere?" data-en="Your goals">Cosa vuoi raggiungere?</h2>
+  </div>
+
+  <div class="subsection">
+    <h3 data-it="Qual è il tuo obiettivo principale?" data-en="Main goal?">Qual è il tuo obiettivo principale?</h3>
+    <div class="field">
+      <div class="options" id="goal-opts"></div>
+      <div class="hint" data-it="Scegli tutte le opzioni" data-en="Select all that apply">Scegli tutte le opzioni</div>
+    </div>
+  </div>
+
+  <div class="subsection">
+    <h3 data-it="Entro quando?" data-en="By when?">Entro quando?</h3>
+    <div class="field">
+      <div class="options" id="timeline-opts"></div>
+    </div>
+  </div>
+
+  <div class="subsection">
+    <h3 data-it="Quante lezioni pensi di fare con me?" data-en="How many lessons total?">Quante lezioni pensi di fare con me?</h3>
+    <div class="field">
+      <input type="text" name="totallessons" placeholder="es. 10, 20, 50, 100+...">
+    </div>
+  </div>
+
+  <div class="subsection">
+    <h3 data-it="Con quale frequenza?" data-en="How often?">Con quale frequenza?</h3>
+    <div class="field">
+      <div class="options" id="frequency-opts"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. ARGOMENTI E INTERESSI -->
+<section>
+  <div class="sec-head"><div class="sec-icon">💬</div>
+    <h2 data-it="Argomenti che ti interessano" data-en="Your interests">Argomenti che ti interessano</h2>
+  </div>
+
+  <div class="field">
+    <label class="q" data-it="Quali argomenti ti interessano di più?" data-en="Which topics do you enjoy?">Quali argomenti ti interessano di più?</label>
+    <div class="options" id="interest-opts"></div>
+    <div class="hint" data-it="Scegli tutte le opzioni" data-en="Select all that apply">Scegli tutte le opzioni</div>
+  </div>
+</section>
+
+<!-- 6. FOCUS DIDATTICO -->
+<section>
+  <div class="sec-head"><div class="sec-icon">✏️</div>
+    <h2 data-it="Su cosa concentrarsi?" data-en="Learning focus">Su cosa concentrarsi?</h2>
+  </div>
+
+  <div class="subsection">
+    <h3 data-it="Su quale aspetto vuoi concentrarti di più?" data-en="Main focus area?">Su quale aspetto vuoi concentrarti di più?</h3>
+    <div class="field">
+      <div class="options" id="focus-opts"></div>
+      <div class="hint" data-it="Scegli tutte le opzioni" data-en="Select all that apply">Scegli tutte le opzioni</div>
+    </div>
+  </div>
+
+  <div class="subsection">
+    <h3 data-it="Quanto vuoi essere corretto/a?" data-en="Correction style?">Quanto vuoi essere corretto/a?</h3>
+    <div class="field">
+      <div class="options" id="correction-opts"></div>
+    </div>
+  </div>
+
+  <div class="subsection">
+    <h3 data-it="Stile di apprendimento preferito" data-en="Learning style?">Stile di apprendimento preferito</h3>
+    <div class="field">
+      <div class="options" id="learnstyle-opts"></div>
+      <div class="hint" data-it="Scegli tutte le opzioni" data-en="Select all that apply">Scegli tutte le opzioni</div>
+    </div>
+  </div>
+
+  <div class="subsection">
+    <h3 data-it="Quali materiali preferisci?" data-en="Preferred materials?">Quali materiali preferisci?</h3>
+    <div class="field">
+      <div class="options" id="material-opts"></div>
+      <div class="hint" data-it="Scegli tutte le opzioni" data-en="Select all that apply">Scegli tutte le opzioni</div>
+    </div>
+  </div>
+
+  <div class="subsection">
+    <h3 data-it="Compiti a casa" data-en="Homework?">Compiti a casa</h3>
+    <div class="field">
+      <div class="options" id="homework-opts"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 7. LEZIONE IDEALE -->
+<section>
+  <div class="sec-head"><div class="sec-icon">✨</div>
+    <h2 data-it="La tua lezione perfetta" data-en="Ideal lesson">La tua lezione perfetta</h2>
+  </div>
+
+  <div class="subsection">
+    <h3 data-it="Cosa vuoi nella lezione?" data-en="What should be included?">Cosa vuoi nella lezione?</h3>
+    <div class="field">
+      <div class="options" id="ideal-opts"></div>
+      <div class="hint" data-it="Scegli tutte le opzioni" data-en="Select all that apply">Scegli tutte le opzioni</div>
+    </div>
+  </div>
+
+  <div class="subsection">
+    <h3 data-it="Cosa preferisci evitare?" data-en="What to avoid?">Cosa preferisci evitare?</h3>
+    <div class="field">
+      <div class="options" id="avoid-opts"></div>
+      <div class="hint" data-it="Scegli tutte le opzioni" data-en="Select all that apply">Scegli tutte le opzioni</div>
+    </div>
+  </div>
+
+  <div class="subsection">
+    <h3 data-it="Qualcos'altro che devo sapere?" data-en="Anything else?">Qualcos'altro che devo sapere?</h3>
+    <div class="field">
+      <textarea name="other" placeholder="Scrivi liberamente..."></textarea>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="btnrow">
+    <button type="submit" class="submit" data-it="Invia il questionario" data-en="Send questionnaire">Invia il questionario</button>
+  </div>
+  <div class="note" data-it="Il tuo questionario sarà inviato automaticamente. Non preoccuparti, tutto è salvato!" data-en="Your questionnaire will be sent automatically. Everything is secure!">Il tuo questionario sarà inviato automaticamente. Non preoccuparti, tutto è salvato!</div>
+</footer>
+
+</form>
+
+<div id="summary">
+  <h2 data-it="✅ Perfetto! Riepilogo inviato" data-en="✅ Perfect! Summary sent">✅ Perfetto! Riepilogo inviato</h2>
+  <div id="summarytext"></div>
+  <div class="btnrow copybtn">
+    <button type="button" class="emailbtn" onclick="copysummary()" data-it="Copia" data-en="Copy">Copia</button>
+    <button type="button" class="emailbtn" onclick="sendEmail()" data-it="Condividi via email" data-en="Share via email">Condividi via email</button>
+  </div>
+</div>
+
+</div>
+
+<script>
+const optionSets = {
+  "agerange-opts": {name:"agerange", multi:false, opts:[
+    ["18–25","18–25"],["26–35","26–35"],["36–45","36–45"],["46–60","46–60"],["60+","60+"]
+  ]},
+  "occupation-opts": {name:"occupation", multi:false, opts:[
+    ["Studente/ssa","Student"],["Lavoro full-time","Full-time employment"],["Lavoro part-time","Part-time employment"],
+    ["Freelancer/Libero professionista","Freelancer"],["In cerca di lavoro","Job seeking"],["Pensionato/a","Retired"],["Altro","Other"]
+  ]},
+  "availdays-opts": {name:"availdays", multi:true, opts:[
+    ["Lunedì","Monday"],["Martedì","Tuesday"],["Mercoledì","Wednesday"],["Giovedì","Thursday"],
+    ["Venerdì","Friday"],["Sabato","Saturday"],["Domenica","Sunday"]
+  ]},
+  "availtime-opts": {name:"availtime", multi:true, opts:[
+    ["Mattina (6-11)","Morning (6-11am)"],["Pomeriggio (12-18)","Afternoon (12-6pm)"],
+    ["Sera (19-23)","Evening (7-11pm)"],["Notte (00-05)","Late night (12-5am)"]
+  ]},
+  "nativelang-opts": {name:"nativelang", multi:false, opts:[
+    ["Italiano","Italian"],["Inglese","English"],["Spagnolo","Spanish"],["Francese","French"],
+    ["Tedesco","German"],["Portoghese","Portuguese"],["Cinese","Chinese"],["Giapponese","Japanese"],
+    ["Russo","Russian"],["Arabo","Arabic"],["Altro","Other"]
+  ]},
+  "selflevel-opts": {name:"selflevel", multi:false, opts:[
+    ["Principiante assoluto (A0)","Absolute beginner (A0)"],["Principiante (A1-A2)","Beginner (A1-A2)"],
+    ["Elementare (B1)","Elementary (B1)"],["Intermedio (B2)","Intermediate (B2)"],
+    ["Avanzato (C1)","Advanced (C1)"],["Quasi fluente (C2)","Near fluent (C2)"]
+  ]},
+  "duration-opts": {name:"duration", multi:false, opts:[
+    ["Meno di 3 mesi","Less than 3 months"],["3-6 mesi","3-6 months"],["6-12 mesi","6-12 months"],
+    ["1-2 anni","1-2 years"],["2-5 anni","2-5 years"],["Più di 5 anni","More than 5 years"]
+  ]},
+  "method-opts": {name:"method", multi:true, opts:[
+    ["App (Duolingo, Memrise, ecc.)","Apps (Duolingo, Memrise, etc.)"],["Lezioni private","Private lessons"],
+    ["Scuola di lingue","Language school"],["Libri e autopratica","Self-study"],
+    ["Film, serie, podcast","Films, series, podcasts"],["Conversazione con madrelingua","Speaking with natives"],
+    ["Altro","Other"]
+  ]},
+  "worked-opts": {name:"worked", multi:true, opts:[
+    ["Conversazione","Speaking practice"],["Ascolto","Listening"],["Lettura","Reading"],
+    ["Esercizi grammaticali","Grammar exercises"],["Videolezioni","Video lessons"],["Comunità/scambio linguistico","Language exchange"]
+  ]},
+  "fluent-langs-opts": {name:"fluentlangs", multi:true, opts:[
+    ["Spagnolo","Spanish"],["Francese","French"],["Portoghese","Portuguese"],["Rumeno","Romanian"],
+    ["Nessun'altra lingua","No other languages"]
+  ]},
+  "goal-opts": {name:"goal", multi:true, opts:[
+    ["Fluenza conversazionale","Conversational fluency"],["Lavoro/Business","Work/Business"],
+    ["Precisione grammaticale","Grammar accuracy"],["Pronuncia","Pronunciation"],
+    ["Leggere e capire","Reading comprehension"],["Preparazione certificazione","Certification prep"],
+    ["Ragioni personali/culturali","Personal/cultural reasons"],["Altro","Other"]
+  ]},
+  "timeline-opts": {name:"timeline", multi:false, opts:[
+    ["Non ho una scadenza","No deadline"],["Tra 1-3 mesi","1-3 months"],["Tra 3-6 mesi","3-6 months"],
+    ["Tra 6-12 mesi","6-12 months"],["Tra 1-2 anni","1-2 years"],["Più di 2 anni","More than 2 years"]
+  ]},
+  "frequency-opts": {name:"frequency", multi:false, opts:[
+    ["Una volta a settimana","Once a week"],["Due volte a settimana","Twice a week"],
+    ["Tre o più volte a settimana","Three or more times a week"],["Flessibile","Flexible"]
+  ]},
+  "interest-opts": {name:"interest", multi:true, opts:[
+    ["Lavoro/Business","Work/Business"],["Cinema/Serie TV","Film/TV series"],["Sport","Sports"],
+    ["Cucina","Food & cooking"],["Viaggio","Travel"],["Attualità/Politica","News/Politics"],
+    ["Musica","Music"],["Arte/Storia","Art/History"],["Letteratura","Literature"],
+    ["Tecnologia","Technology"],["Moda","Fashion"],["Vita quotidiana/Famiglia","Daily life/Family"],
+    ["Natura/Ambiente","Nature/Environment"],["Scienza","Science"],["Psicologia","Psychology"],
+    ["Filosofia","Philosophy"],["Salute e benessere","Health & wellness"],["Fitness","Fitness"],
+    ["Genitori/Genitorialità","Parenting"],["Animali domestici","Pets"],["DIY/Hobbies","DIY/Hobbies"],
+    ["Giochi (tavolo/video)","Games (board/video)"],["Sostenibilità","Sustainability"],
+    ["Economia/Finanza","Economics/Finance"],["Spiritualità","Spirituality"]
+  ]},
+  "focus-opts": {name:"focus", multi:true, opts:[
+    ["Fluidità/Sicurezza nel parlare","Fluidity/Speaking confidence"],["Accuratezza/Grammatica","Accuracy/Grammar"],
+    ["Vocabolario","Vocabulary"],["Pronuncia","Pronunciation"],["Comprensione orale","Listening comprehension"],
+    ["Lettura","Reading"],["Scrittura","Writing"],["Non sono sicuro/a, vorrei un consiglio","Not sure, looking for advice"]
+  ]},
+  "correction-opts": {name:"correction", multi:false, opts:[
+    ["Ogni errore, subito","Every error immediately"],["Errori principali, alla fine","Main errors at the end"],
+    ["Lasciami parlare, correggi poco","Let me speak freely, minimal corrections"]
+  ]},
+  "learnstyle-opts": {name:"learnstyle", multi:true, opts:[
+    ["Visivo (immagini, schemi)","Visual (images, diagrams)"],["Uditivo (ascoltare, discussione)","Auditory (listening, discussion)"],
+    ["Cinestetico (fare, praticare)","Kinesthetic (doing, practicing)"],["Lettura/Scrittura","Reading/Writing"],
+    ["Combinazione di più stili","Mix of everything"]
+  ]},
+  "material-opts": {name:"material", multi:true, opts:[
+    ["Articoli e notizie","News/articles"],["Video e film","Films and videos"],["Musica e canzoni","Music and songs"],
+    ["Letteratura","Literature"],["Business/Professionale","Business content"],["Conversazione libera","Free conversation"],
+    ["Esercizi strutturati","Structured exercises"],["Materiale che porti tu","Your own materials"]
+  ]},
+  "homework-opts": {name:"homework", multi:false, opts:[
+    ["Sì, regolarmente","Yes, regular homework"],["Sì, ma poco","Yes, but minimal"],
+    ["Dipende dal giorno","Flexible"],["No, preferisco senza","No homework needed"]
+  ]},
+  "ideal-opts": {name:"ideal", multi:true, opts:[
+    ["Tanto parlato","Lots of speaking"],["Correzioni immediate","Immediate corrections"],
+    ["Spiegazioni grammaticali dettagliate","Detailed grammar explanations"],["Esercizi scritti","Written exercises"],
+    ["Ascolto e video","Listening and video"],["Role-play e simulazioni","Role-play and simulations"],
+    ["Tempo per le mie domande","Time for my questions"],["Mix equilibrato di tutto","Balanced mix"]
+  ]},
+  "avoid-opts": {name:"avoid", multi:true, opts:[
+    ["Troppe correzioni","Too many corrections"],["Videochiamata con webcam","Video calls with camera required"],
+    ["Argomenti politici/religiosi","Political/religious topics"],["Andare troppo veloce","Going too fast"],
+    ["Andare troppo lento","Going too slow"],["Lezioni molto strutturate","Highly structured lessons"],["Altro","Other"]
+  ]}
+};
+
+function buildOptions(){
+  Object.entries(optionSets).forEach(([containerId, def])=>{
+    const container = document.getElementById(containerId);
+    if(!container) return;
+    def.opts.forEach((pair, idx)=>{
+      const it = pair[0], en = pair[1] || pair[0];
+      const type = def.multi ? "checkbox" : "radio";
+      const id = containerId + "_" + idx;
+      const span = document.createElement("span");
+      span.innerHTML = `
+        <input type="${type}" name="${def.name}" id="${id}" value="${it}">
+        <label for="${id}" class="opt"><span class="dot"></span><span class="opttext" data-it="${it}" data-en="${en}">${it}</span></label>`;
+      container.appendChild(span);
+    });
+  });
+}
+buildOptions();
+
+function setLang(lang){
+  document.querySelectorAll('[data-it]').forEach(el=>{
+    const val = lang === 'en' ? el.getAttribute('data-en') : el.getAttribute('data-it');
+    if(val !== null) el.textContent = val;
+  });
+  document.querySelectorAll('.lang-toggle button').forEach(b=>b.classList.remove('active'));
+  document.querySelector('.lang-toggle button:'+(lang==='it'?'first-child':'last-child')).classList.add('active');
+  document.documentElement.lang = lang;
+}
+
+function collect(fd, name){ return fd.getAll(name).join(', ') || '—'; }
+
+document.getElementById('studentForm').addEventListener('submit', async function(e){
+  e.preventDefault();
+  const fd = new FormData(e.target);
+
+  // Formato tabellare pulito per email
+  const rows = [
+    { section: '👤 INFORMAZIONI PERSONALI' },
+    { label: 'Nome', value: fd.get('fullname') },
+    { label: 'Email', value: fd.get('email') },
+    { label: 'Fascia d\'età', value: fd.get('agerange') },
+    { label: 'Occupazione', value: fd.get('occupation') },
+    { label: 'Lingua madre', value: fd.get('nativelang') },
+    { label: 'Lingua di risposta', value: fd.get('responselang') },
+
+    { section: '⏰ DISPONIBILITÀ' },
+    { label: 'Giorni disponibili', value: collect(fd, 'availdays') },
+    { label: 'Fascia oraria', value: collect(fd, 'availtime') },
+    { label: 'Fuso orario', value: fd.get('timezone') },
+
+    { section: '📊 LIVELLO DI ITALIANO' },
+    { label: 'Auto-valutazione', value: fd.get('selflevel') },
+    { label: 'Anni di studio', value: fd.get('duration') },
+    { label: 'Metodi provati', value: collect(fd, 'method') },
+    { label: 'Cosa ha funzionato', value: collect(fd, 'worked') },
+    { label: 'Altre lingue fluenti', value: collect(fd, 'fluentlangs') },
+
+    { section: '🎯 OBIETTIVI' },
+    { label: 'Obiettivi', value: collect(fd, 'goal') },
+    { label: 'Scadenza', value: fd.get('timeline') },
+    { label: 'Lezioni totali previste', value: fd.get('totallessons') },
+    { label: 'Frequenza', value: fd.get('frequency') },
+
+    { section: '💬 ARGOMENTI' },
+    { label: 'Interessi', value: collect(fd, 'interest') },
+
+    { section: '✏️ FOCUS DIDATTICO' },
+    { label: 'Aree di focus', value: collect(fd, 'focus') },
+    { label: 'Correzioni', value: fd.get('correction') },
+    { label: 'Stile di apprendimento', value: collect(fd, 'learnstyle') },
+    { label: 'Materiali preferiti', value: collect(fd, 'material') },
+    { label: 'Compiti a casa', value: fd.get('homework') },
+
+    { section: '✨ LEZIONE IDEALE' },
+    { label: 'Cosa vuole', value: collect(fd, 'ideal') },
+    { label: 'Cosa evitare', value: collect(fd, 'avoid') },
+    { label: 'Note aggiuntive', value: fd.get('other') || '—' }
+  ];
+
+  // Genera testo per email in formato tabella
+  let plainText = 'QUESTIONARIO NUOVO STUDENTE\n';
+  plainText += '═'.repeat(60) + '\n\n';
+  
+  rows.forEach(row => {
+    if (row.section) {
+      plainText += '\n' + row.section + '\n';
+      plainText += '─'.repeat(60) + '\n';
+    } else {
+      const label = row.label;
+      const value = (row.value && row.value.trim()) ? row.value : '—';
+      plainText += label.padEnd(25) + '  ' + value + '\n';
+    }
+  });
+  plainText += '\n' + '═'.repeat(60) + '\n';
+
+  // HTML per visualizzazione nel form
+  let html = '';
+  rows.forEach(row => {
+    if (row.section) {
+      html += `<div style="margin-top:14px; margin-bottom:8px; font-weight:700; color:#2f6f5e; font-size:0.95rem;">${row.section}</div>`;
+    } else {
+      const value = (row.value && row.value.trim()) ? row.value : '—';
+      html += `<div style="display:flex; padding:6px 0; border-bottom:1px solid #e8e6df;">
+        <span style="flex:0 0 180px; font-weight:600; color:#767b88;">${row.label}</span>
+        <span style="flex:1; color:#20232b;">${value}</span>
+      </div>`;
+    }
+  });
+
+  const box = document.getElementById('summary');
+  box.style.display = 'block';
+  document.getElementById('summarytext').innerHTML = html;
+  document.getElementById('summarytext').dataset.plain = plainText;
+  box.scrollIntoView({behavior:'smooth'});
+
+  await sendAutomatic(true);
+});
+
+function getPlainText(){
+  return document.getElementById('summarytext').dataset.plain || '';
+}
+
+function copysummary(){
+  navigator.clipboard.writeText(getPlainText()).then(()=>{ alert('Copiato! / Copied!'); });
+}
+
+function sendEmail(){
+  const text = getPlainText();
+  const fd = new FormData(document.getElementById('studentForm'));
+  const name = fd.get('fullname') || '';
+  const subject = encodeURIComponent('Questionario nuovo studente — ' + name);
+  const body = encodeURIComponent(text);
+  window.location.href = 'mailto:inclusivivi@gmail.com?subject=' + subject + '&body=' + body;
+}
+
+const FORMSPREE_ENDPOINT = "https://formspree.io/f/xwvgznoz";
+
+async function sendAutomatic(silent){
+  const text = getPlainText();
+  const fd = new FormData(document.getElementById('studentForm'));
+  const name = fd.get('fullname') || '';
+  try{
+    const res = await fetch(FORMSPREE_ENDPOINT, {
+      method: 'POST',
+      headers: {'Accept':'application/json'},
+      body: (()=>{ 
+        const f = new FormData(); 
+        f.append('_subject','Questionario nuovo studente — '+name); 
+        f.append('message', text); 
+        f.append('email', fd.get('email')||''); 
+        return f; 
+      })()
+    });
+    if(res.ok){
+      if(!silent) alert('Inviato! / Sent!');
+    } else {
+      alert('Invio non riuscito: usa il pulsante email. / Send failed: use the email button.');
+    }
+  } catch(err){
+    alert('Errore: usa il pulsante email. / Error: use the email button.');
+  }
+}
+</script>
+
+</body>
+</html>
